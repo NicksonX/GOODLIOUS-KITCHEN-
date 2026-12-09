@@ -1,10 +1,15 @@
 import "server-only";
-import { drizzle } from "drizzle-orm/postgres-js";
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
 /**
  * One Postgres connection pool for the whole server.
+ *
+ * The pool is created on the first query, not at import. That keeps
+ * `next build` working on hosts that only inject environment variables at
+ * runtime, and it means a missing DATABASE_URL shows up as a clear error on
+ * the first request instead of a confusing build failure.
  *
  * In development Next.js reloads modules on every edit; keeping the pool on
  * `globalThis` stops each reload from opening another one.
@@ -14,11 +19,16 @@ import * as schema from "./schema";
  * and PgBouncer. Plain Postgres simply skips server-side statement caching.
  */
 
+type RealDb = PostgresJsDatabase<typeof schema>;
+
+export type Db = RealDb;
+export type Tx = Parameters<Parameters<RealDb["transaction"]>[0]>[0];
+
 function connectionString(): string {
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "DATABASE_URL is not set. Add the Postgres connection string to .env.local (see .env.example).",
+      "DATABASE_URL is not set. Add the Postgres connection string to .env.local (see .env.example), and to the host's environment variables.",
     );
   }
   return url;
@@ -40,12 +50,45 @@ function createSql() {
 
 const globalForDb = globalThis as unknown as {
   __goodliciousSql?: ReturnType<typeof postgres>;
+  __goodliciousDb?: RealDb;
 };
 
-export const sqlClient = globalForDb.__goodliciousSql ?? createSql();
-if (process.env.NODE_ENV !== "production") globalForDb.__goodliciousSql = sqlClient;
+function instance(): RealDb {
+  if (globalForDb.__goodliciousDb) return globalForDb.__goodliciousDb;
+  const sql = globalForDb.__goodliciousSql ?? createSql();
+  const created = drizzle(sql, { schema });
+  globalForDb.__goodliciousSql = sql;
+  globalForDb.__goodliciousDb = created;
+  return created;
+}
 
-export const db = drizzle(sqlClient, { schema });
+/**
+ * `db` behaves exactly like the drizzle instance: it forwards every property
+ * (select, insert, transaction, …) to the real client, creating it on first
+ * use.
+ */
+export const db: RealDb = new Proxy({} as RealDb, {
+  get(_target, property) {
+    const real = instance();
+    const value = Reflect.get(real as object, property, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+  set(_target, property, value) {
+    return Reflect.set(instance() as object, property, value);
+  },
+  has(_target, property) {
+    return property in (instance() as object);
+  },
+  ownKeys() {
+    return Reflect.ownKeys(instance() as object);
+  },
+  getOwnPropertyDescriptor(_target, property) {
+    return Reflect.getOwnPropertyDescriptor(instance() as object, property);
+  },
+});
 
-export type Db = typeof db;
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+/** Kept for callers that want the raw driver (scripts/tools). */
+export function sqlClient() {
+  instance();
+  return globalForDb.__goodliciousSql!;
+}
