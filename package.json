@@ -19,7 +19,8 @@
     "db:studio": "drizzle-kit studio",
     "db:reset": "drizzle-kit drop && drizzle-kit migrate && tsx scripts/seed.ts",
     "db:wipe": "tsx scripts/wipe.ts",
-    "db:pin-url": "tsx scripts/pin-local-url.ts"
+    "db:pin-url": "tsx scripts/pin-local-url.ts",
+    "env:vercel": "tsx scripts/print-vercel-env.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
