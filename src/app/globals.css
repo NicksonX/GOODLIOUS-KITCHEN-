@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+/*
+ * Goodlicious design tokens.
+ * Cream carries the page, pepper red drives action, deep green grounds it.
+ * 60% cream · 30% green and soft panels · 10% red.
+ */
+@theme {
+  --color-cream: #fff8ee;
+  --color-cream-100: #fcefd9;
+  --color-cream-200: #f5e3c3;
+  --color-cream-300: #ead2a8;
+
+  --color-red: #d42a1e;
+  --color-red-600: #bb2117;
+  --color-red-700: #9c1a12;
+  --color-red-soft: #fde3dc;
+
+  --color-green: #0f3d2e;
+  --color-green-600: #145239;
+  --color-green-500: #1e6b4b;
+  --color-green-soft: #dfece3;
+
+  --color-gold: #f2b53a;
+  --color-gold-soft: #fff0cc;
+
+  --color-ink: #1c1712;
+  --color-muted: #6c5f53;
+  --color-line: #ecdcc0;
+
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", ui-serif, Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgb(28 23 18 / 0.04), 0 8px 24px -12px rgb(28 23 18 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(28 23 18 / 0.05), 0 24px 48px -20px rgb(28 23 18 / 0.35);
+  --shadow-pop: 0 18px 40px -12px rgb(212 42 30 / 0.45);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-bump: bump 0.45s var(--ease-spring);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
+  }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(212 42 30 / 0.45); }
+    100% { box-shadow: 0 0 0 14px rgb(212 42 30 / 0); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green-500);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: var(--color-red);
+    color: #fff;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .headline {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-red);
+  }
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .wrap { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .wrap { padding-inline: 2.5rem; }
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 1rem;
+    border: 1.5px solid var(--color-line);
+    background: #fff;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+  .field::placeholder { color: color-mix(in srgb, var(--color-muted) 70%, transparent); }
+  .field:hover { border-color: var(--color-cream-300); }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-green-500);
+    box-shadow: 0 0 0 4px rgb(30 107 75 / 0.14);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 4px rgb(212 42 30 / 0.1);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-cream-100) 25%, var(--color-cream-200) 50%, var(--color-cream-100) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Wavy top edge for green and red bands. */
+  .wave-top {
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8c10 0 10-8 20-8s10 8 20 8 10-8 20-8 10 8 20 8 10-8 20-8 10 8 20 8v8z'/%3E%3C/svg%3E");
+    position: relative;
+  }
+  .wave-top::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -15px;
+    height: 16px;
+    background: inherit;
+    -webkit-mask: var(--wave) repeat-x 0 0 / 120px 16px;
+    mask: var(--wave) repeat-x 0 0 / 120px 16px;
+  }
+
+  /* Tiny pepper-seed pattern used on banners. */
+  .dots {
+    background-image: radial-gradient(currentColor 1.2px, transparent 1.6px);
+    background-size: 18px 18px;
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+.marquee-track { animation: marquee 50s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root {
+  --header-h: 4.25rem;
+}
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 5rem;
+  }
+}
+
+/* Safety net for slow connections: content that fades in on scroll starts
+   hidden in the server HTML. If the page's JavaScript hasn't started within
+   ~1s, show it anyway instead of leaving a blank screen. */
+html:not(.js-ready) [data-reveal] {
+  animation: reveal-fallback 0.4s ease-out 1s forwards;
+}
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

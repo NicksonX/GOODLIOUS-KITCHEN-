@@ -1,0 +1,51 @@
+{
+  "name": "goodlicious",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/fetch-images.mjs --if-missing",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "pretypecheck": "next typegen",
+    "images": "node scripts/fetch-images.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:import": "tsx scripts/import-json.ts",
+    "db:owner": "tsx scripts/create-owner.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:reset": "drizzle-kit drop && drizzle-kit migrate && tsx scripts/seed.ts",
+    "db:wipe": "tsx scripts/wipe.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.89.0",
+    "motion": "^12.43.0",
+    "next": "^16.5.1",
+    "postgres": "^4.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "^16.5.1",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
