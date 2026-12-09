@@ -25,10 +25,19 @@ export type Db = RealDb;
 export type Tx = Parameters<Parameters<RealDb["transaction"]>[0]>[0];
 
 function connectionString(): string {
-  const url = process.env.DATABASE_URL;
+  // DATABASE_URL is the documented name. The fallbacks let the Supabase ↔
+  // Vercel integration work without copying strings by hand; Supabase sets
+  // POSTGRES_PRISMA_URL to its pooled connection, which is the one to use on
+  // serverless hosts.
+  const url =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_URL_NON_POOLING;
   if (!url) {
     throw new Error(
-      "DATABASE_URL is not set. Add the Postgres connection string to .env.local (see .env.example), and to the host's environment variables.",
+      "No database connection string. Set DATABASE_URL in the host's environment variables (see .env.example). " +
+        "If you installed the Supabase integration on Vercel, check that POSTGRES_PRISMA_URL or POSTGRES_URL is present.",
     );
   }
   return url;
