@@ -11,7 +11,7 @@ const first = (name: string) => name.trim().split(/\s+/)[0] || "there";
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-NG", { timeZone: "Africa/Lagos", weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const day = (ymd: string) => new Date(`${ymd}T12:00:00+01:00`).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const PAY: Record<Order["payment"], string> = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card (POS) on delivery" };
+const PAY: Record<Order["payment"], string> = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card (POS) on delivery", bachs: "Online payment (Bachs)" };
 
 function text(lines: Array<string | null | undefined | false>): string {
   return lines.filter((l) => l !== null && l !== undefined && l !== false).join("\n");
@@ -89,9 +89,11 @@ export function orderPlacedEmail(o: Order): EmailContent {
   const subject = `Order received · ${o.ref}`;
   const preheader = `Thanks, ${name}! ${formatNaira(o.totalKobo)} · ${o.lines.reduce((n, l) => n + l.qty, 0)} item(s). We'll let you know once the kitchen confirms.`;
   const pay =
-    o.payment === "transfer"
-      ? callout(`<strong>Paying by bank transfer?</strong> We'll send the account details as soon as the kitchen confirms your order. Use <strong>${esc(o.ref)}</strong> as the transfer narration.`)
-      : callout(`<strong>Pay ${formatNaira(o.totalKobo)} ${o.payment === "cash" ? "in cash" : "by card"} when your food arrives.</strong> ${o.payment === "cash" ? "Exact change helps our riders." : "Our rider brings a POS."}`, "green");
+    o.payment === "bachs"
+      ? callout(`<strong>Pay ${formatNaira(o.totalKobo)} online.</strong> Open your order page and tap “Pay now” to pay securely with Bachs (card, bank transfer or USSD).`, "green")
+      : o.payment === "transfer"
+        ? callout(`<strong>Paying by bank transfer?</strong> We'll send the account details as soon as the kitchen confirms your order. Use <strong>${esc(o.ref)}</strong> as the transfer narration.`)
+        : callout(`<strong>Pay ${formatNaira(o.totalKobo)} ${o.payment === "cash" ? "in cash" : "by card"} when your food arrives.</strong> ${o.payment === "cash" ? "Exact change helps our riders." : "Our rider brings a POS."}`, "green");
   const body = [
     p(`Hi ${esc(name)}, thanks for ordering! Your order is in, and the kitchen will confirm it shortly.`),
     progress(o.fulfilment === "delivery" ? ORDER_STEPS : PICKUP_STEPS, 0),
@@ -162,7 +164,9 @@ export function orderStatusEmail(o: Order): EmailContent | null {
     o.status !== "cancelled" ? progress(steps, stepIndex[o.status]) : "",
     o.status === "confirmed" && o.payment === "transfer" && !o.paid
       ? callout(`<strong>Pay by transfer:</strong> the account details are on your order page. Use <strong>${esc(o.ref)}</strong> as the narration so we match it fast.`)
-      : "",
+      : o.status === "confirmed" && o.payment === "bachs" && !o.paid
+        ? callout(`<strong>Your order is confirmed.</strong> Pay ${formatNaira(o.totalKobo)} online from your order page whenever you’re ready.`, "green")
+        : "",
     o.status === "cancelled" && o.paid ? callout("You paid for this order, so we're refunding it in full. Refunds land in 1 to 3 working days.", "gold") : "",
     c.cta ? button(c.cta[0], c.cta[1](o), o.status === "cancelled" ? "green" : "red") : "",
     heading(o.status === "delivered" ? "Your receipt" : "Your order"),

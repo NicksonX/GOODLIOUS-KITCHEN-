@@ -60,7 +60,7 @@ export function AdminSidebar({ counts, name }: { counts: Counts; name: string })
       </nav>
       <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
         <Link href="/" target="_blank" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-cream/75 hover:bg-white/5 hover:text-cream">
-          <ExternalLink className="h-5 w-5" /> View the shop
+          <ExternalLink className="h-5 w-5" /> Customer view
         </Link>
         <form action={signOut}>
           <button type="submit" className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-cream/75 hover:bg-white/5 hover:text-cream">

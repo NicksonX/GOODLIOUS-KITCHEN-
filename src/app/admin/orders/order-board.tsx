@@ -115,7 +115,7 @@ export function OrderBoard({ orders: initial }: { orders: Order[] }) {
                         </ul>
                         <div className="mt-2.5 flex items-center justify-between">
                           <span className="text-sm font-extrabold">{formatNaira(o.totalKobo)}</span>
-                          <StatusPill tone={o.paid ? "good" : "waiting"}>{o.paid ? "Paid" : o.payment === "transfer" ? "Awaiting transfer" : "Pay on delivery"}</StatusPill>
+                          <StatusPill tone={o.paid ? "good" : "waiting"}>{o.paid ? "Paid" : o.payment === "bachs" ? "Awaiting payment" : o.payment === "transfer" ? "Awaiting transfer" : "Pay on delivery"}</StatusPill>
                         </div>
                         {o.scheduledFor && <p className="mt-2 rounded-lg bg-gold-soft/60 px-2 py-1 text-xs font-bold">Scheduled {new Date(o.scheduledFor).toLocaleString("en-NG", { weekday: "short", hour: "numeric", minute: "2-digit" })}</p>}
                         {next && (

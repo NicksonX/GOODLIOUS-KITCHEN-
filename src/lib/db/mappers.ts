@@ -92,6 +92,7 @@ export function mapOrder(row: OrderRow): Order {
     note: orUndefined(row.note),
     payment: row.payment as PaymentMethod,
     paid: row.paid,
+    paymentRef: orUndefined(row.paymentRef),
     subtotalKobo: row.subtotalKobo,
     deliveryKobo: row.deliveryKobo,
     serviceKobo: row.serviceKobo,

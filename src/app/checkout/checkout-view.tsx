@@ -17,11 +17,11 @@ import { formatNaira } from "@/lib/money";
 import { deliveryQuote, optionSummary } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
-type Payment = "transfer" | "cash" | "pos";
+type Payment = "transfer" | "cash" | "pos" | "bachs";
 
 const payments: Array<{ id: Payment; label: string; body: string; icon: typeof Banknote }> = [
-  { id: "transfer", label: "Bank transfer", body: "We send the account details when the kitchen confirms.", icon: Landmark },
-  { id: "pos", label: "Card on delivery", body: "The rider brings a POS machine.", icon: CreditCard },
+  { id: "bachs", label: "Pay online", body: "Card, bank transfer or USSD — secured by Bachs.", icon: CreditCard },
+  { id: "pos", label: "Card on delivery", body: "The rider brings a POS machine.", icon: Landmark },
   { id: "cash", label: "Cash on delivery", body: "Please have the exact amount if you can.", icon: Banknote },
 ];
 
@@ -60,7 +60,7 @@ export function CheckoutView() {
   const [phone, setPhone] = useState(viewer?.phone ?? "");
   const [email, setEmail] = useState(viewer?.email ?? "");
   const [note, setNote] = useState("");
-  const [payment, setPayment] = useState<Payment>("transfer");
+  const [payment, setPayment] = useState<Payment>("bachs");
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [pending, start] = useTransition();
 

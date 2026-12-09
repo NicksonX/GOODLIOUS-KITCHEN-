@@ -10,7 +10,7 @@ import { ownerRead } from "@/lib/db/repo/admin";
 import { formatDateTime, whatsappLink } from "@/lib/utils";
 import { OrderControls } from "./order-controls";
 
-const payLabel = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card on delivery" } as const;
+const payLabel = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card on delivery", bachs: "Bachs (online)" } as const;
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ ref: string }> }) {
   const ref = normalizeReference((await params).ref);

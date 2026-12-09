@@ -86,6 +86,7 @@ export async function insertDatabase(tx: Tx, data: Database): Promise<void> {
     note: o.note ?? null,
     payment: o.payment,
     paid: o.paid,
+    paymentRef: o.paymentRef ?? null,
     subtotalKobo: o.subtotalKobo,
     deliveryKobo: o.deliveryKobo,
     serviceKobo: o.serviceKobo,

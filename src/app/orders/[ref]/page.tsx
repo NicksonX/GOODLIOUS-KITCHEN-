@@ -8,8 +8,8 @@ import { OrderTracker } from "./order-tracker";
 
 export const metadata: Metadata = { title: "Track your order", robots: { index: false } };
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ placed?: string }> }) {
-  const [{ ref: raw }, { placed }] = await Promise.all([params, searchParams]);
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ placed?: string; paid?: string }> }) {
+  const [{ ref: raw }, { placed, paid }] = await Promise.all([params, searchParams]);
   const ref = normalizeReference(raw);
   const user = await getUser();
   const order = ref ? await findOrderFor(ref, user) : null;
@@ -25,5 +25,5 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
     );
   }
-  return <OrderTracker order={order} justPlaced={placed === "1"} isOwner={user?.role === "owner"} />;
+  return <OrderTracker order={order} justPlaced={placed === "1"} justPaid={paid === "1"} isOwner={user?.role === "owner"} />;
 }

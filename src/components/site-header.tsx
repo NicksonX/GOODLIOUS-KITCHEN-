@@ -407,7 +407,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { announcement, accepting } = useApp();
+  const { announcement, accepting, viewer } = useApp();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -420,6 +420,18 @@ export function SiteHeader() {
 
   return (
     <>
+      {viewer?.role === "owner" && (
+        <div className="bg-ink text-cream">
+          <div className="wrap flex flex-wrap items-center justify-between gap-2 py-1.5 text-xs font-bold">
+            <span className="flex items-center gap-1.5">
+              <LayoutDashboard className="h-3.5 w-3.5" /> Customer view — you’re signed in as the kitchen.
+            </span>
+            <Link href="/admin" className="rounded-full bg-cream/15 px-2.5 py-1 transition hover:bg-cream/25">
+              Back to dashboard
+            </Link>
+          </div>
+        </div>
+      )}
       {(announcement || !accepting) && (
         <div className="bg-red px-4 py-2 text-center text-sm font-bold text-white">{!accepting ? "The kitchen is closed for orders right now. You can still book catering." : announcement}</div>
       )}

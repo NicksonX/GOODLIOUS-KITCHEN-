@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Bike, Check, ChefHat, CircleCheckBig, Clock, CookingPot, Home, LoaderCircle, MessageCircle, PackageCheck, Phone, ReceiptText, RotateCcw, Star, Store, X } from "lucide-react";
+import { Bike, Check, ChefHat, CircleCheckBig, Clock, CookingPot, CreditCard, Home, LoaderCircle, MessageCircle, PackageCheck, Phone, ReceiptText, RotateCcw, Star, Store, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { cancelOrder, orderStatus, rateOrder } from "@/app/actions/orders";
+import { startBachsPayment, syncBachsPayment } from "@/app/actions/payments";
 import { buttonClass, FoodImage, StatusPill } from "@/components/ui";
 import { site } from "@/config/site";
 import { cart, toast } from "@/lib/client-store";
@@ -25,14 +26,15 @@ const stepIcon: Record<OrderStatus, typeof Check> = {
   cancelled: X,
 };
 
-const payLabel = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card on delivery" } as const;
+const payLabel = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card on delivery", bachs: "Online payment (Bachs)" } as const;
 
-export function OrderTracker({ order, justPlaced, isOwner }: { order: Order; justPlaced: boolean; isOwner: boolean }) {
+export function OrderTracker({ order, justPlaced, justPaid, isOwner }: { order: Order; justPlaced: boolean; justPaid: boolean; isOwner: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState(order.status);
   const [timeline, setTimeline] = useState<TimelineEntry[]>(order.timeline);
   const [rating, setRating] = useState(order.rating ?? 0);
   const [pending, start] = useTransition();
+  const [paying, setPaying] = useState(false);
   const steps = orderSteps(order.fulfilment);
   const idx = steps.indexOf(status);
   const live = status !== "delivered" && status !== "cancelled";
@@ -48,6 +50,31 @@ export function OrderTracker({ order, justPlaced, isOwner }: { order: Order; jus
     }, 6000);
     return () => clearInterval(t);
   }, [order.ref, live]);
+
+  // Coming back from Bachs: ask the server to confirm with them (the webhook
+  // may not have landed yet), then refresh so "Paid" appears.
+  useEffect(() => {
+    if (!justPaid || order.paid || order.payment !== "bachs") return;
+    let tries = 0;
+    const check = async () => {
+      const r = await syncBachsPayment(order.ref);
+      tries += 1;
+      if (r.paid) router.refresh();
+      else if (tries < 4) setTimeout(check, 4000);
+    };
+    void check();
+  }, [justPaid, order.paid, order.payment, order.ref, router]);
+
+  async function payNow() {
+    setPaying(true);
+    const r = await startBachsPayment(order.ref);
+    if (r.ok) {
+      window.location.assign(r.url);
+      return;
+    }
+    setPaying(false);
+    toast({ title: "Payment didn't start", body: r.message, tone: "bad" });
+  }
 
   const at = (s: string) => timeline.find((t) => t.status === s)?.at;
   const eta = new Date(new Date(order.scheduledFor ?? order.createdAt).getTime() + order.etaMins * 60_000);
@@ -255,6 +282,17 @@ export function OrderTracker({ order, justPlaced, isOwner }: { order: Order; jus
               <StatusPill tone={order.paid ? "good" : "waiting"}>{order.paid ? "Paid" : "Not paid yet"}</StatusPill>
             </div>
             {order.payment === "transfer" && !order.paid && live && <p className="mt-3 text-sm text-muted">The kitchen will send the account details when they confirm your order.</p>}
+            {order.payment === "bachs" && !order.paid && (
+              <div className="mt-4 rounded-2xl bg-green p-4 text-cream">
+                <p className="font-extrabold">Pay {formatNaira(order.totalKobo)} now</p>
+                <p className="mt-1 text-sm text-cream/80">Card, bank transfer or USSD through Bachs. You’ll come straight back here.</p>
+                <button type="button" onClick={payNow} disabled={paying} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-cream px-4 font-extrabold text-green transition hover:bg-white disabled:opacity-60">
+                  {paying ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                  {paying ? "Opening Bachs…" : "Pay now"}
+                </button>
+                {justPaid && <p className="mt-2 text-sm text-cream/80">Payment sent — confirming with Bachs. This page updates by itself.</p>}
+              </div>
+            )}
             <Link href={`/orders/${order.ref}/receipt`} className="mt-4 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-extrabold ring-1 ring-line transition hover:bg-cream-100">
               <ReceiptText className="h-4 w-4 text-red" /> View & download receipt
             </Link>

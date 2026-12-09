@@ -15,7 +15,7 @@ Most business values live in `src/config/site.ts` (marked `PLACEHOLDER`). Dishes
 | 5 | Real menu: dishes, descriptions, options and prices | `catalog.ts`, then `/admin/menu` | Demo prices from December 2026 public Lagos ranges (mid-range plates ₦4,500 to ₦8,000) |
 | 6 | Catering rules: minimum and maximum guests, notice period, deposit, quote validity | `site.ts`: `catering` | Demo: 20 to 2,000 guests, 5 days' notice, 50% deposit, quotes valid 7 days |
 | 7 | Catering packages and per-guest / per-tray prices | `catalog.ts` (catering section) | Demo prices |
-| 8 | How customers pay (transfer details, POS on delivery, cash) | Checkout and quote page copy | Bank transfer, POS and cash are offered as choices; no money is taken online |
+| 8 | How customers pay | Checkout, order page | Online via Bachs (card / transfer / USSD) plus cash and card on delivery. Bachs keys and the webhook secret still need to be added before it accepts money. |
 | 9 | Cancellation, change and refund policy | `/terms` | Draft |
 | 10 | Privacy notice and terms reviewed by a lawyer (Nigeria Data Protection Act 2023) | `src/app/privacy`, `src/app/terms` | Draft, marked on the page |
 | 11 | Your own food and event photos | `public/images`, `src/config/image-sources.json` | Licensed stock, labelled as illustrative |
@@ -32,7 +32,7 @@ Most business values live in `src/config/site.ts` (marked `PLACEHOLDER`). Dishes
 | Google sign-in | Google Cloud OAuth client (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) plus the production redirect URI. Without it the site falls back to email and password. | Keys needed |
 | `DATABASE_URL` and `SESSION_SECRET` | Both required in the host's environment. Production won't start without `SESSION_SECRET`; the database connection fails loudly without `DATABASE_URL`. | Set locally in `.env.local` |
 | Address search | Free OpenStreetMap search (Photon, with Nominatim for Enter). Their public servers are shared and can be slow; for real traffic, either add a Google key (`NEXT_PUBLIC_GOOGLE_MAPS_KEY`, needs billing) or a paid OpenStreetMap geocoder. | Free public servers |
-| Online payments | Paystack, Flutterwave or other. Check fees, settlement time and terms first. | Off |
+| Online payments | Bachs. Needs `BACHS_API_KEY` + `BACHS_WEBHOOK_SECRET`, the webhook URL registered in the Bachs dashboard, and a public `SITE_URL` (Bachs refuses localhost). | Keys needed |
 | Order and quote notifications | Email, SMS or WhatsApp to the kitchen when an order comes in, and to customers when status changes. Needs a provider and customer consent. | Off: the dashboard refreshes every 8 seconds instead |
 | Real dispatch tracking | The bike on the tracking page follows order status, not a rider's GPS. | Status-based |
 | Analytics | A privacy-friendly tool plus a notice. | Off |

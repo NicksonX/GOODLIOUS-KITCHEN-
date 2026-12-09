@@ -73,6 +73,22 @@ GOOGLE_CLIENT_SECRET=...
 
 Without the keys the Google button is hidden and email/password sign-in still works. The redirect URI at Google must match `${SITE_URL}/auth/google/callback` exactly, including http vs https and any trailing path.
 
+## Payments (Bachs)
+
+Checkout offers **Pay online** (card, bank transfer or USSD) alongside cash and card on delivery. When the customer taps **Pay now** on their order page, the server creates a [Bachs](https://docs.bachs.io) checkout for the order total and redirects them to Bachs' hosted page. The webhook marks the order paid.
+
+1. In the Bachs dashboard, create an API key (start with `sk_sandbox_…`) and put it in `BACHS_API_KEY`.
+2. **Developer Portal → Webhooks → Add destination** with:
+
+   ```
+   https://your-domain.com/api/payments/bachs/webhook
+   ```
+
+   Subscribe to `checkout.completed` and `collection.succeeded` (the failure events are optional). Copy the endpoint's signing secret into `BACHS_WEBHOOK_SECRET`.
+3. Set `SITE_URL` to the public address. Bachs refuses `localhost` in `success_url`, so online payments only work on a deployed site or through a tunnel (ngrok, cloudflared) set as `SITE_URL`.
+
+The webhook verifies `X-Bachs-Signature-V2` / `X-Bachs-Signature` against the raw body and is the source of truth; the return trip to `?paid=1` only asks Bachs to confirm, so a customer closing the tab can't lose a payment.
+
 ## Demo data (development only)
 
 The app ships with a deterministic demo seed for screenshots and local testing. It refuses to write into a hosted database unless forced:
@@ -103,6 +119,7 @@ Never run `db:seed` against the production database. `db:wipe` is the one used b
 | `npm run db:wipe -- --yes` | Delete every row, keep the tables, reset settings |
 | `npm run db:seed` | Demo data, local only (`--force` to override the hosted-DB guard) |
 | `npm run db:import` | Import an old `.data/goodlicious-demo.json` |
+| `npm run db:pin-url` | Local only: pin `DATABASE_URL` to a reachable Supabase pooler IP when the network can't resolve its hostname |
 | `npm run db:studio` | Drizzle Studio |
 | `npm run db:reset` | Drop, re-migrate and re-seed (local development) |
 
@@ -132,6 +149,8 @@ Kitchen dashboard (`/admin`, owner only):
 - Event bookings and the quote builder (line items, discount, deposit, validity, message)
 - Support inbox with quick replies and status
 - Menu prices and availability, customers, settings (open/closed for orders, announcement bar)
+
+Owners always see a **Customer view** bar across the top of the storefront with a link back to the dashboard, and the dashboard sidebar has the same link, so the kitchen can shop and place a test order without a second account.
 
 Every admin page loads its data through `ownerRead()` (`src/lib/db/repo/admin.ts`), which checks the owner role itself. The layout's check alone isn't enough in Next.js 16, because pages render in parallel with layouts.
 

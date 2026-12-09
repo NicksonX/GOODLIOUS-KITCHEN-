@@ -36,7 +36,7 @@ export type User = {
 export type PublicUser = Omit<User, "passwordHash" | "googleSub">;
 
 export type OrderStatus = "placed" | "confirmed" | "preparing" | "on_the_way" | "ready" | "delivered" | "cancelled";
-export type PaymentMethod = "transfer" | "cash" | "pos";
+export type PaymentMethod = "transfer" | "cash" | "pos" | "bachs";
 
 export type TimelineEntry = { status: string; at: string; note?: string; by?: "customer" | "kitchen" | "system" };
 
@@ -53,6 +53,8 @@ export type Order = {
   note?: string;
   payment: PaymentMethod;
   paid: boolean;
+  /** Bachs checkout id, once the customer starts an online payment. */
+  paymentRef?: string;
   subtotalKobo: number;
   deliveryKobo: number;
   serviceKobo: number;

@@ -43,7 +43,7 @@ const orderSchema = z
     phone: z.string().trim().regex(/^\+?[\d\s-]{10,16}$/, "Add a phone number the rider can call"),
     email: z.union([z.email(), z.literal("")]).optional(),
     note: z.string().trim().max(300).optional(),
-    payment: z.enum(["transfer", "cash", "pos"]),
+    payment: z.enum(["transfer", "cash", "pos", "bachs"]),
   })
   .refine((v) => v.fulfilment === "pickup" || v.address, { message: "Add your delivery address", path: ["address"] });
 

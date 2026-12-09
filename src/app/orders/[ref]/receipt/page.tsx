@@ -10,7 +10,7 @@ import { findOrderFor } from "@/lib/db/repo/orders";
 
 export const metadata: Metadata = { title: "Receipt", robots: { index: false } };
 
-const PAY = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card (POS) on delivery" } as const;
+const PAY = { transfer: "Bank transfer", cash: "Cash on delivery", pos: "Card (POS) on delivery", bachs: "Online payment (Bachs)" } as const;
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -62,6 +62,10 @@ export default async function OrderReceiptPage({ params }: { params: Promise<{ r
         ) : !order.paid && order.payment === "transfer" ? (
           <>
             Pay by bank transfer and use <strong>{order.ref}</strong> as the narration. The account details are on your order page once the kitchen confirms.
+          </>
+        ) : !order.paid && order.payment === "bachs" ? (
+          <>
+            This order isn’t paid yet. Open your order page and tap <strong>Pay now</strong> to pay securely with Bachs.
           </>
         ) : undefined
       }

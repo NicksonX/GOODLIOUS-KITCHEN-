@@ -89,6 +89,7 @@ export const orders = pgTable(
     note: text("note"),
     payment: text("payment").notNull(),
     paid: boolean("paid").notNull().default(false),
+    paymentRef: text("payment_ref"),
     subtotalKobo: integer("subtotal_kobo").notNull().default(0),
     deliveryKobo: integer("delivery_kobo").notNull().default(0),
     serviceKobo: integer("service_kobo").notNull().default(0),
@@ -105,7 +106,7 @@ export const orders = pgTable(
     index("orders_created_at_idx").on(t.createdAt.desc()),
     check("orders_status_check", sql`${t.status} in ('placed', 'confirmed', 'preparing', 'on_the_way', 'ready', 'delivered', 'cancelled')`),
     check("orders_fulfilment_check", sql`${t.fulfilment} in ('delivery', 'pickup')`),
-    check("orders_payment_check", sql`${t.payment} in ('transfer', 'cash', 'pos')`),
+    check("orders_payment_check", sql`${t.payment} in ('transfer', 'cash', 'pos', 'bachs')`),
   ],
 );
 

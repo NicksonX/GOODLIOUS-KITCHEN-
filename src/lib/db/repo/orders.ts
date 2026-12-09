@@ -174,3 +174,26 @@ export async function setOrderStatus(ref: string, status: OrderStatus): Promise<
 export async function markOrderPaid(ref: string, paid: boolean): Promise<void> {
   await db.update(orders).set({ paid }).where(eq(orders.ref, ref));
 }
+
+/* ---------------------------- Online payments ---------------------------- */
+
+/** Remember the Bachs checkout id so the webhook can find this order. */
+export async function setOrderPaymentRef(ref: string, paymentRef: string): Promise<void> {
+  await db.update(orders).set({ paymentRef }).where(eq(orders.ref, ref));
+}
+
+export async function findOrderByPaymentRef(paymentRef: string): Promise<Order | null> {
+  const [row] = await db.select().from(orders).where(eq(orders.paymentRef, paymentRef)).limit(1);
+  return row ? mapOrder(row) : null;
+}
+
+/** Mark paid once, appending a timeline note. Safe to call from the webhook twice. */
+export async function markOrderPaidByRef(ref: string, note: string): Promise<boolean> {
+  const entry: TimelineEntry = { status: "paid", at: new Date().toISOString(), by: "system", note };
+  const rows = await db
+    .update(orders)
+    .set({ paid: true, timeline: appendTimeline(entry) })
+    .where(and(eq(orders.ref, ref), eq(orders.paid, false)))
+    .returning({ id: orders.id });
+  return rows.length > 0;
+}
