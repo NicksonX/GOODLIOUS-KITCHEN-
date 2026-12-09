@@ -22,13 +22,22 @@ export async function GET() {
     const sql = sqlClient();
     const started = Date.now();
     await sql`select 1 as ok`;
-    return NextResponse.json({ ok: true, database: "connected", latencyMs: Date.now() - started, configured });
+    return NextResponse.json({
+      ok: true,
+      database: "connected",
+      latencyMs: Date.now() - started,
+      commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+      environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? null,
+      configured,
+    });
   } catch (error) {
     return NextResponse.json(
       {
         ok: false,
         database: "unreachable",
         error: error instanceof Error ? error.message : String(error),
+        commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+        environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? null,
         configured,
       },
       { status: 503 },
