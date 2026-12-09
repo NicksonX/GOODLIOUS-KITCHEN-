@@ -51,7 +51,10 @@ function createSql() {
     prepare: false,
     // Hosted Postgres (Supabase, Neon, Railway) is TLS-only.
     ssl: local || sslInUrl ? undefined : "require",
-    max: process.env.NODE_ENV === "production" ? 10 : 5,
+    // Serverless instances are many and short-lived: keep each pool tiny
+    // and let the transaction pooler multiplex. A long-running server can
+    // afford more.
+    max: process.env.VERCEL ? 3 : 5,
     idle_timeout: 20,
     connect_timeout: 15,
   });

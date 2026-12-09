@@ -67,13 +67,18 @@ export function OrderTracker({ order, justPlaced, justPaid, isOwner }: { order: 
 
   async function payNow() {
     setPaying(true);
-    const r = await startBachsPayment(order.ref);
-    if (r.ok) {
-      window.location.assign(r.url);
-      return;
+    try {
+      const r = await startBachsPayment(order.ref);
+      if (r.ok) {
+        window.location.assign(r.url);
+        return;
+      }
+      toast({ title: "Payment didn't start", body: r.message, tone: "bad" });
+    } catch {
+      toast({ title: "Payment didn't start", body: "The server didn't answer. Check your connection and try again.", tone: "bad" });
+    } finally {
+      setPaying(false);
     }
-    setPaying(false);
-    toast({ title: "Payment didn't start", body: r.message, tone: "bad" });
   }
 
   const at = (s: string) => timeline.find((t) => t.status === s)?.at;
