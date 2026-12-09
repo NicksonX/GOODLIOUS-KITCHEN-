@@ -184,11 +184,37 @@ In `src/components/effects/`. Each one turns off for "reduce motion" and most ar
 
 ## Deploying
 
-1. Create the database and set every variable from `.env.example` in the host's settings (at least `DATABASE_URL`, `SESSION_SECRET`, `SITE_URL`, `NEXT_PUBLIC_SITE_URL`, and the Google keys).
+### Vercel (tested)
+
+1. **Import** the repository. Framework preset: Next.js (auto-detected), root directory `/`, build command `npm run build`. Node.js is pinned to 22.x in `package.json`.
+2. **Add environment variables** (Project → Settings → Environment Variables), for Production *and* Preview:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Supabase **Session/Transaction pooler**, e.g. `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require` |
+   | `SESSION_SECRET` | `openssl rand -base64 32` |
+   | `SITE_URL` | `https://<project>.vercel.app` (or the custom domain) |
+   | `NEXT_PUBLIC_SITE_URL` | Same value |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From Google Cloud Console |
+   | `BACHS_API_KEY` | `sk_sandbox_…` or `sk_live_…` |
+   | `BACHS_WEBHOOK_SECRET` | From the Bachs webhook endpoint |
+
+   Locally, `npm run env:vercel -- https://<project>.vercel.app` prints this block from `.env.local`, swapping the pinned IP back to the Supabase hostname.
+
+3. **Deploy**, then open **`/api/health`**. It answers `{ ok: true, database: "connected", configured: { … } }` when the deployment has everything. If a variable is missing, `configured` shows which one.
+4. **Google**: add `https://<project>.vercel.app/auth/google/callback` to the OAuth client's authorised redirect URIs.
+5. **Bachs**: add `https://<project>.vercel.app/api/payments/bachs/webhook` as a webhook destination, subscribe to `checkout.completed` and `collection.succeeded`, and copy its signing secret into `BACHS_WEBHOOK_SECRET`. Redeploy after changing variables.
+6. Run `npm run db:migrate` and `npm run db:owner -- owner@example.com` from your machine (the app never migrates on its own).
+
+The build does **not** need the database: the connection pool is created on the first request, so a missing variable shows up at `/api/health` instead of failing the build.
+
+### Anywhere else
+
+1. Create the database and set every variable from `.env.example` in the host's settings.
 2. Run `npm run db:migrate` against it from CI or your machine.
 3. Create the owner with `npm run db:owner -- owner@example.com`.
 4. Add the production domain to Google's authorised origins and redirect URIs, and set `SITE_URL` to it.
-5. Build and start. The app never touches the file system for data, so serverless hosts (Vercel, Netlify) work.
+5. Build and start. The app never touches the file system for data, so serverless hosts work.
 
 ## Checks run
 
