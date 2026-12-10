@@ -148,7 +148,7 @@ export function AddressInput({
 
   const saved = [
     ...(viewer?.addresses ?? []).map((a) => ({ ...a, icon: a.label.toLowerCase() === "work" ? Building2 : House })),
-    ...recent.filter((r) => !(viewer?.addresses ?? []).some((a) => a.line === r.line)).map((r, i) => ({ id: `r${i}`, label: "Recent", line: r.line, landmark: r.landmark, lat: r.lat, lng: r.lng, icon: Clock })),
+    ...recent.filter((r) => r.lat != null && !(viewer?.addresses ?? []).some((a) => a.line === r.line)).map((r, i) => ({ id: `r${i}`, label: "Recent", line: r.line, landmark: r.landmark, lat: r.lat, lng: r.lng, icon: Clock })),
   ].slice(0, 4);
 
   return (

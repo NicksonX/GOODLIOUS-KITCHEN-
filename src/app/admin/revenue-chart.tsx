@@ -73,7 +73,7 @@ export function RevenueChart({ days }: { days: Day[] }) {
                   <div key={d.date} className="relative flex h-full flex-1 items-end justify-center" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${d.label}: ${formatNaira(d.kobo)}, ${d.orders} orders`}>
                     <div className="w-[min(24px,70%)] rounded-t-[4px] transition-opacity" style={{ height: `${Math.max(h, d.kobo ? 1 : 0)}%`, background: BAR, opacity: hover === null || hover === i ? 1 : 0.45 }} />
                     {i === last && hover === null && d.kobo > 0 && (
-                      <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[0.7rem] font-extrabold text-ink" style={{ bottom: `calc(${h}% + 4px)` }}>
+                      <span className="absolute right-0 whitespace-nowrap text-[0.7rem] font-extrabold text-ink" style={{ bottom: `calc(${h}% + 4px)` }}>
                         {formatNaira(d.kobo)}
                       </span>
                     )}
@@ -95,7 +95,7 @@ export function RevenueChart({ days }: { days: Day[] }) {
       {!table && (
         <div className="ml-[3.75rem] mt-2 flex text-[0.7rem] text-muted" aria-hidden>
           {days.map((d, i) => (
-            <span key={d.date} className={cn("flex-1 text-center", i % 2 === 1 && i !== last && "max-sm:invisible")}>
+            <span key={d.date} className={cn("min-w-0 flex-1 whitespace-nowrap text-center", i === last && "text-right", ((i % 2 === 1 && i !== last) || i === last - 1) && "max-sm:invisible")}>
               {i === last ? "Today" : d.label.split(" ")[0].replace(/[,.]/g, "")}
             </span>
           ))}

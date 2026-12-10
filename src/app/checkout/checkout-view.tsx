@@ -19,10 +19,10 @@ import { cn } from "@/lib/utils";
 
 type Payment = "transfer" | "cash" | "pos" | "bachs";
 
-const payments: Array<{ id: Payment; label: string; body: string; icon: typeof Banknote }> = [
+const payments: Array<{ id: Payment; label: string; body: string; pickupLabel?: string; pickupBody?: string; icon: typeof Banknote }> = [
   { id: "bachs", label: "Pay online", body: "Card, bank transfer or USSD — secured by Bachs.", icon: CreditCard },
-  { id: "pos", label: "Card on delivery", body: "The rider brings a POS machine.", icon: Landmark },
-  { id: "cash", label: "Cash on delivery", body: "Please have the exact amount if you can.", icon: Banknote },
+  { id: "pos", label: "Card on delivery", body: "The rider brings a POS machine.", pickupLabel: "Card at pickup", pickupBody: "Pay by card at the counter.", icon: Landmark },
+  { id: "cash", label: "Cash on delivery", body: "Please have the exact amount if you can.", pickupLabel: "Cash at pickup", pickupBody: "Pay at the counter when you collect.", icon: Banknote },
 ];
 
 function slots() {
@@ -43,7 +43,7 @@ function slots() {
   return out;
 }
 
-export function CheckoutView() {
+export function CheckoutView({ onlinePay }: { onlinePay: boolean }) {
   const router = useRouter();
   const { viewer, accepting } = useApp();
   const { lines } = useCart();
@@ -60,7 +60,8 @@ export function CheckoutView() {
   const [phone, setPhone] = useState(viewer?.phone ?? "");
   const [email, setEmail] = useState(viewer?.email ?? "");
   const [note, setNote] = useState("");
-  const [payment, setPayment] = useState<Payment>("bachs");
+  const options = onlinePay ? payments : payments.filter((p) => p.id !== "bachs");
+  const [payment, setPayment] = useState<Payment>(options[0].id);
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -241,8 +242,8 @@ export function CheckoutView() {
 
           <Section n={5} title="Payment">
             <div className="grid gap-2">
-              {payments.map((p) => (
-                <Choice key={p.id} on={payment === p.id} onClick={() => setPayment(p.id)} icon={<p.icon className="h-5 w-5" />} title={p.label} body={p.body} radio />
+              {options.map((p) => (
+                <Choice key={p.id} on={payment === p.id} onClick={() => setPayment(p.id)} icon={<p.icon className="h-5 w-5" />} title={fulfilment === "pickup" ? (p.pickupLabel ?? p.label) : p.label} body={fulfilment === "pickup" ? (p.pickupBody ?? p.body) : p.body} radio />
               ))}
             </div>
           </Section>

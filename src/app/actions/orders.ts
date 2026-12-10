@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/repo/orders";
 import { verifyByPhone } from "@/lib/db/repo/lookup";
 import { getSettings } from "@/lib/db/repo/settings";
+import { bachsConfigured } from "@/lib/payments/bachs";
 import { getUser, rememberGuestRef } from "@/lib/session";
 import { normalizeReference } from "@/lib/reference";
 import { emailOrder } from "@/lib/email/notify";
@@ -61,6 +62,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const v = parsed.data;
   const settings = await getSettings();
   if (!settings.acceptingOrders) return { ok: false, message: "The kitchen is closed for orders right now. Please try again later." };
+  if (v.payment === "bachs" && !bachsConfigured()) return { ok: false, message: "Online payment isn't available right now. Choose card or cash on delivery.", field: "payment" };
 
   const lines = [];
   for (const l of v.lines) {

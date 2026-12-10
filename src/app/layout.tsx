@@ -10,6 +10,7 @@ import { env } from "@/lib/env";
 import { getUser } from "@/lib/session";
 import { getSettings } from "@/lib/db/repo/settings";
 import "./globals.css";
+import { NavigationScroll } from "@/components/navigation-scroll";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "WONK", "opsz"], style: ["normal", "italic"], display: "swap" });
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ChatWidget />
           </div>
           <Overlays />
+          <NavigationScroll />
         </AppProvider>
       </body>
     </html>

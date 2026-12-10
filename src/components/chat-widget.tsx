@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { createTicket } from "@/app/actions/support";
 import { helpArticles, searchHelp } from "@/config/help";
 import { site } from "@/config/site";
-import { ui, useUI } from "@/lib/client-store";
+import { ui, useCart, useUI } from "@/lib/client-store";
 import { cn, whatsappLink } from "@/lib/utils";
 import { useApp } from "./providers";
 
@@ -24,6 +24,7 @@ let mid = 0;
  */
 export function ChatWidget() {
   const pathname = usePathname();
+  const cartLines = useCart().lines.length;
   const { chatOpen } = useUI();
   const { viewer } = useApp();
   const [msgs, setMsgs] = useState<Msg[]>(() => [
@@ -43,6 +44,8 @@ export function ChatWidget() {
   // Hidden where it would cover a message box or the checkout button.
   const HIDE = ["/admin", "/checkout", "/account/chats", "/account/support/", "/catering/bookings/", "/support/tickets/"];
   if (HIDE.some((p) => pathname.startsWith(p))) return null;
+  // On phones the "View cart" bar sits above the tabs on these pages; stay above it.
+  const aboveCartBar = cartLines > 0 && (pathname === "/" || pathname.startsWith("/menu"));
 
   function botSay(m: Omit<Msg, "id" | "from">) {
     setTyping(true);
@@ -102,7 +105,10 @@ export function ChatWidget() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             whileHover={{ scale: 1.06 }}
-            className="fixed bottom-24 right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-green pl-4 pr-5 font-extrabold text-cream shadow-lift lg:bottom-6 lg:right-6"
+            className={cn(
+              "fixed right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-green pl-4 pr-5 font-extrabold text-cream shadow-lift transition-[bottom] lg:bottom-6 lg:right-6",
+              aboveCartBar ? "bottom-[calc(9.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]",
+            )}
             aria-label="Open support chat"
           >
             <MessageCircle className="h-5 w-5" />

@@ -74,6 +74,7 @@ export function EventChat({
   occasion,
   hours,
   headerActions,
+  whatsappOn = false,
   backHref,
   bookingHref,
   className,
@@ -84,6 +85,8 @@ export function EventChat({
   occasion?: string;
   hours?: string;
   headerActions?: ReactNode;
+  /** Owner side: the kitchen's WhatsApp is connected, so replies can come from there too. */
+  whatsappOn?: boolean;
   backHref?: string;
   bookingHref?: string;
   className?: string;
@@ -366,7 +369,7 @@ export function EventChat({
         <div className="border-t border-line bg-gold-soft/40 p-4">
           <p className="text-sm">
             <strong>{customerFirst}</strong> wants to chat about their booking.
-            Check the details above, then accept to reply here or on WhatsApp.
+            Check the details above, then accept to reply here{whatsappOn ? " or on WhatsApp" : ""}.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button

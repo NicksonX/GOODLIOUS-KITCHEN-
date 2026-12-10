@@ -119,9 +119,12 @@ export function useLocation() {
 }
 
 export function setLocation(loc: SavedLocation) {
+  // Text typed without picking a place has no position: it can't price a
+  // delivery, so it never becomes the saved location or a "Recent" entry.
+  if (loc.lat == null || loc.lng == null) return;
   locationStore.set((s) => ({
     current: loc,
-    recent: [loc, ...s.recent.filter((r) => r.line !== loc.line)].slice(0, 5),
+    recent: [loc, ...s.recent.filter((r) => r.line !== loc.line && r.lat != null)].slice(0, 5),
   }));
 }
 
@@ -145,6 +148,11 @@ export const ui = {
   closeChat: () => uiStore.set((s) => ({ ...s, chatOpen: false })),
   openItem: (itemId: string) => uiStore.set((s) => ({ ...s, itemId })),
   closeItem: () => uiStore.set((s) => ({ ...s, itemId: null })),
+  /** Close every sheet that belongs to one page (the help chat stays open). */
+  closeSheets: () =>
+    uiStore.set((s) =>
+      s.cartOpen || s.locationOpen || s.searchOpen || s.itemId ? { ...s, cartOpen: false, locationOpen: false, searchOpen: false, itemId: null } : s,
+    ),
 };
 
 /* ------------------------------- Toasts ------------------------------ */

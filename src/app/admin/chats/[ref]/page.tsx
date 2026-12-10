@@ -9,6 +9,7 @@ import { OCCASION_LABEL } from "@/lib/status";
 import { ownerRead } from "@/lib/db/repo/admin";
 import { ADMIN_CHAT_HEIGHT } from "../sizes";
 import { WhatsAppChip } from "../whatsapp-chip";
+import { whatsappStatus } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Chat" };
 
@@ -48,6 +49,7 @@ export default async function AdminChatPage({
           occasion={OCCASION_LABEL[booking.occasion]}
           backHref="/admin/chats"
           bookingHref={`/admin/bookings/${booking.ref}`}
+          whatsappOn={whatsappStatus().connected}
           headerActions={
             <a
               href={`tel:${booking.contact.phone.replace(/\s/g, "")}`}

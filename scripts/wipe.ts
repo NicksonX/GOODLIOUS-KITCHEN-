@@ -17,8 +17,16 @@ config({ path: [".env.local", ".env"] });
  */
 
 async function main() {
+  const target = (() => {
+    try {
+      const u = new URL(process.env.DATABASE_URL ?? "");
+      return `${u.hostname}${u.port ? `:${u.port}` : ""}${u.pathname}`;
+    } catch {
+      return "the database in DATABASE_URL";
+    }
+  })();
   if (!process.argv.includes("--yes")) {
-    console.error("This permanently deletes every user, order, booking, ticket, chat and email.");
+    console.error(`This permanently deletes every user, order, booking, ticket, chat and email in ${target}.`);
     console.error("If that is what you want, run: npm run db:wipe -- --yes");
     process.exit(1);
   }

@@ -144,10 +144,10 @@ function ItemBody({ item }: { item: MenuItem }) {
           onClick={add}
           disabled={!available}
           data-autofocus
-          className="flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-red px-6 font-extrabold text-white shadow-pop transition hover:bg-red-600 active:scale-[0.98] disabled:bg-ink/30 disabled:shadow-none"
+          className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-red px-4 font-extrabold text-white shadow-pop transition hover:bg-red-600 active:scale-[0.98] disabled:bg-ink/30 disabled:shadow-none sm:gap-3 sm:px-6"
         >
-          <span>{available ? (missing.length ? `Choose ${missing[0].toLowerCase()}` : "Add to cart") : "Sold out"}</span>
-          {available && <Money kobo={priced?.lineKobo ?? 0} />}
+          <span className="min-w-0 truncate">{available ? (missing.length ? `Choose ${missing[0].toLowerCase()}` : "Add to cart") : "Sold out"}</span>
+          {available && <Money kobo={priced?.lineKobo ?? 0} className="shrink-0 whitespace-nowrap" />}
         </button>
       </div>
     </div>

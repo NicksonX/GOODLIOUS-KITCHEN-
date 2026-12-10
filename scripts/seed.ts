@@ -25,7 +25,10 @@ async function main() {
 
   // Demo data is for local development and demos. Never let it land in a real
   // database by accident.
-  const hosted = /supabase|neon\.tech|railway|render\.com|amazonaws\.com|heroku|azure/i.test(url) || process.env.NODE_ENV === "production";
+  // Anything that isn't this machine counts as real: hosted databases are often
+  // reached by a raw IP address, which a list of provider names would miss.
+  const onThisMachine = /(^|@)(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(url);
+  const hosted = !onThisMachine || process.env.NODE_ENV === "production";
   if (hosted && !process.argv.includes("--force")) {
     console.error("Refusing to put demo data into a hosted/production database.");
     console.error("If this really is a demo database, run: npm run db:seed -- --force");
