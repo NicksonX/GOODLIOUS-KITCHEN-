@@ -45,7 +45,10 @@ const orderSchema = z
     note: z.string().trim().max(300).optional(),
     payment: z.enum(["transfer", "cash", "pos", "bachs"]),
   })
-  .refine((v) => v.fulfilment === "pickup" || v.address, { message: "Add your delivery address", path: ["address"] });
+  .refine((v) => v.fulfilment === "pickup" || v.address, {
+    message: "Choose your address from the suggestions (or tap “Use my location”) so we can work out the delivery fee.",
+    path: ["address"],
+  });
 
 export type PlaceOrderResult = { ok: true; ref: string } | { ok: false; message: string; field?: string };
 

@@ -176,9 +176,13 @@ export function AddressInput({
             id={id}
             value={q}
             onChange={(e) => {
-              setQ(e.target.value);
+              const text = e.target.value;
+              setQ(text);
               setSearched(false);
               setOpen(true);
+              // Keep what they typed, but drop the old coordinates: an edited
+              // address is not the one they picked until they pick again.
+              onPick({ line: text, lat: null, lng: null, source: "typed" });
             }}
             onFocus={() => results.length && setOpen(true)}
             onBlur={() => window.setTimeout(() => setOpen(false), 150)}
@@ -231,6 +235,11 @@ export function AddressInput({
                       Search for <strong>“{q.trim()}”</strong>
                     </span>
                   </button>
+                </li>
+              )}
+              {results.length > 0 && (
+                <li className="px-3 pb-0.5 pt-2 text-[0.7rem] font-bold uppercase tracking-wide text-muted">
+                  Pick an address so we can work out the fee
                 </li>
               )}
               {results.map((r, i) => (
