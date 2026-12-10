@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getPublicUser } from "@/lib/db/repo/users";
 import type { PublicUser } from "@/lib/db/types";
@@ -63,7 +64,7 @@ export async function endSession() {
   jar.delete(COOKIE);
 }
 
-export async function getUser(): Promise<PublicUser | null> {
+export const getUser = cache(async (): Promise<PublicUser | null> => {
   const jar = await cookies();
   const raw = jar.get(COOKIE)?.value;
   if (!raw) return null;
@@ -76,7 +77,7 @@ export async function getUser(): Promise<PublicUser | null> {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   if (Number(exp) < Date.now() / 1000) return null;
   return getPublicUser(userId);
-}
+});
 
 export async function requireUser(next = "/account"): Promise<PublicUser> {
   const user = await getUser();

@@ -24,10 +24,13 @@ export type NewUser = {
 const addressOrder = [asc(addresses.position), asc(addresses.label)];
 
 export async function findUserById(id: string): Promise<User | null> {
-  const [row] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!row) return null;
-  const rows = await db.select().from(addresses).where(eq(addresses.userId, id)).orderBy(...addressOrder);
-  return mapUser(row, rows);
+  // Both queries are keyed by the id we already have, so run them together.
+  const [rows, addressRows] = await Promise.all([
+    db.select().from(users).where(eq(users.id, id)).limit(1),
+    db.select().from(addresses).where(eq(addresses.userId, id)).orderBy(...addressOrder),
+  ]);
+  const row = rows[0];
+  return row ? mapUser(row, addressRows) : null;
 }
 
 export async function findUserByEmail(email: string): Promise<User | null> {
