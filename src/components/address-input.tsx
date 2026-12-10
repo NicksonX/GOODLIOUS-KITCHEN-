@@ -184,7 +184,17 @@ export function AddressInput({
               // address is not the one they picked until they pick again.
               onPick({ line: text, lat: null, lng: null, source: "typed" });
             }}
-            onFocus={() => results.length && setOpen(true)}
+            onFocus={() => {
+              setOpen(true);
+              // Recover the list if it was closed (or the result state was
+              // lost) without making the customer retype the address.
+              if (!results.length && q.trim().length >= 3 && q !== picked) {
+                const near = value?.lat != null && value.lng != null ? { lat: value.lat, lng: value.lng } : null;
+                void searchPlaces(q, near)
+                  .then((r) => setResults(r))
+                  .catch(() => {});
+              }
+            }}
             onBlur={() => window.setTimeout(() => setOpen(false), 150)}
             onKeyDown={onKey}
             autoFocus={autoFocus}
