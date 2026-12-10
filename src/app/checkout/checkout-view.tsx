@@ -98,6 +98,11 @@ export function CheckoutView() {
         setError({ message: res.message, field: res.field });
         const el = document.getElementById(`sec-${res.field === "name" || res.field === "phone" || res.field === "email" ? "contact" : res.field === "scheduledFor" ? "when" : res.field || "summary"}`);
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Putting the cursor back in the address field reopens the suggestions,
+        // so the fix is one tap away instead of "retype your address".
+        if (res.field === "address") {
+          requestAnimationFrame(() => document.getElementById("checkout-address")?.focus());
+        }
       }
     });
   }
