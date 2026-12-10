@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sqlClient } from "@/lib/db/client";
+import { sql } from "@/lib/db/client";
 
 /**
  * Deployment check: does this environment have its settings, and can it reach
@@ -19,7 +19,6 @@ export async function GET() {
   };
 
   try {
-    const sql = sqlClient();
     const started = Date.now();
     await sql`select 1 as ok`;
     return NextResponse.json({
