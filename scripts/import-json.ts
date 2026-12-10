@@ -2,8 +2,8 @@ import { config } from "dotenv";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { count } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "../src/lib/db/schema";
 import { orders, users } from "../src/lib/db/schema";
 import { insertDatabase, wipeDatabase } from "../src/lib/db/seed-insert";
@@ -30,8 +30,22 @@ async function main() {
   }
 
   const local = /(^|@)(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(url);
-  const client = postgres(url, { prepare: false, ssl: local ? undefined : "require", max: 1 });
-  const db = drizzle(client, { schema });
+  // pg treats sslmode=require as verify-full; the Supabase pooler is self-signed.
+  const poolUrl = (() => {
+    try {
+      const parsed = new URL(url);
+      parsed.searchParams.delete("sslmode");
+      return parsed.toString();
+    } catch {
+      return url;
+    }
+  })();
+  const pool = new Pool({
+    connectionString: poolUrl,
+    max: 1,
+    ssl: local ? undefined : { rejectUnauthorized: false },
+  });
+  const db = drizzle(pool, { schema });
 
   try {
     await db.transaction(async (tx) => {
@@ -42,7 +56,7 @@ async function main() {
     const [{ n: orderCount }] = await db.select({ n: count() }).from(orders);
     console.log(`Imported ${file}: ${userCount} users, ${orderCount} orders, ${data.bookings.length} bookings, ${data.chats.length} chats.`);
   } finally {
-    await client.end();
+    await pool.end();
   }
 }
 

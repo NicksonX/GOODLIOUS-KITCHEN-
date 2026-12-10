@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/db/client";
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db/client";
 
 /**
  * Deployment check: does this environment have its settings, and can it reach
@@ -20,7 +21,7 @@ export async function GET() {
 
   try {
     const started = Date.now();
-    await sql`select 1 as ok`;
+    await db.execute(sql`select 1 as ok`);
     return NextResponse.json({
       ok: true,
       database: "connected",
