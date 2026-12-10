@@ -49,6 +49,7 @@ export function AddressInput({
   const [resolving, setResolving] = useState(false);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const blurTimer = useRef<number | null>(null);
   const [picked, setPicked] = useState(value?.line ?? "");
 
   useEffect(() => {
@@ -185,6 +186,12 @@ export function AddressInput({
               onPick({ line: text, lat: null, lng: null, source: "typed" });
             }}
             onFocus={() => {
+              // A pending close from the previous blur must not win over this
+              // focus (it would shut the list we are about to reopen).
+              if (blurTimer.current) {
+                window.clearTimeout(blurTimer.current);
+                blurTimer.current = null;
+              }
               setOpen(true);
               // Recover the list if it was closed (or the result state was
               // lost) without making the customer retype the address.
@@ -195,7 +202,10 @@ export function AddressInput({
                   .catch(() => {});
               }
             }}
-            onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+            onBlur={() => {
+              if (blurTimer.current) window.clearTimeout(blurTimer.current);
+              blurTimer.current = window.setTimeout(() => setOpen(false), 150);
+            }}
             onKeyDown={onKey}
             autoFocus={autoFocus}
             data-autofocus={autoFocus ? true : undefined}
